@@ -212,18 +212,6 @@ _Top 10 of 230 public non-fork repositories · counts fetched 2026-11-28 · ties
 <details>
 <summary><strong>Additional GitHub activity widgets</strong></summary>
 
-<br>
-
-<div align="center">
-  <a href="https://user-badge.committers.top/portugal/DiogoRibeiro7">
-    <img src="https://user-badge.committers.top/portugal/DiogoRibeiro7.svg" alt="committers.top Portugal public-contribution rank" />
-  </a>
-  <a href="https://user-badge.committers.top/portugal_private/DiogoRibeiro7">
-    <img src="https://user-badge.committers.top/portugal_private/DiogoRibeiro7.svg" alt="committers.top Portugal total-contribution rank" />
-  </a>
-</div>
-
-<br>
 
 
 <div align="center">

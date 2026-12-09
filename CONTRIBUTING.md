@@ -66,9 +66,12 @@ python scripts/refresh_repository_inventory.py generate
 
 Run the offline checks again and review `git diff` before submitting changes.
 
+`profile_maintenance.py check` also verifies required pages and local file/image links across every top-level Markdown page. It checks inline links, reference definitions, and HTML `href`/`src` attributes, including filename case and links to this repository's `main` branch. Fenced code, inline code, and HTML comments are excluded. Link fragments and external URLs are not validated by this offline check.
+
 ## Live refreshes and CI
 
 - **Profile integrity** validates pull requests offline. A manual workflow dispatch additionally audits live repository and package evidence.
+- The live inventory audit discovers same-owner GitHub and GitLab links in every top-level Markdown page, including newly added portfolio pages.
 - **Profile maintenance** refreshes portfolio artifacts and external metrics, then proposes changes in a pull request.
 - **Refresh repository visibility and languages** uses the configured `PROFILE_INVENTORY_TOKEN` secret to read owned repository metadata and proposes aggregate changes. Without that secret, it checks the existing snapshots.
 

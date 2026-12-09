@@ -44,6 +44,7 @@ jobs:
             Updated aggregate-only repository counts and the primary-language radar.
             No private repository names or code are committed.
           add-paths: |
+            STATISTICS.md
             data/repository_language_snapshot.json
             data/repository_visibility_snapshot.json
             assets/language-radar.svg

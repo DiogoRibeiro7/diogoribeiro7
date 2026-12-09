@@ -123,6 +123,8 @@ When adding a canonical project:
 
 Avoid manually editing generated counts.
 
+See [Maintaining the profile](CONTRIBUTING.md) for source ownership, offline checks, regeneration commands, and live-refresh requirements.
+
 ## Denominator discipline
 
 Different profile pages intentionally answer different questions with different populations.

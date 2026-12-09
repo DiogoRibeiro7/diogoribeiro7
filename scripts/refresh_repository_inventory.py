@@ -1,8 +1,8 @@
-"""Refresh aggregate repository visibility/language snapshots and language radar.
+"""Refresh aggregate repository snapshots, language radar and Statistics tables.
 
 An authenticated GitHub token with metadata access to all owned repositories is
 required for ``refresh``. Only anonymous aggregate counts are written to disk.
-``generate`` is offline and uses the previously verified snapshot.
+``generate`` and ``check`` are offline and use the previously verified snapshots.
 """
 
 from __future__ import annotations
@@ -19,11 +19,18 @@ from typing import Any, Final
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from sync_statistics import replace_block
+
 ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 LANGUAGES: Final[Path] = ROOT / "data/repository_language_snapshot.json"
 VISIBILITY: Final[Path] = ROOT / "data/repository_visibility_snapshot.json"
 RADAR: Final[Path] = ROOT / "assets/language-radar.svg"
+STATISTICS: Final[Path] = ROOT / "STATISTICS.md"
 OWNER: Final[str] = "DiogoRibeiro7"
+LANGUAGE_START = "<!-- statistics:languages:start -->"
+LANGUAGE_END = "<!-- statistics:languages:end -->"
+INVENTORY_START = "<!-- statistics:inventory:start -->"
+INVENTORY_END = "<!-- statistics:inventory:end -->"
 
 
 def collect_inventory(token: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -33,7 +40,7 @@ def collect_inventory(token: str) -> tuple[dict[str, Any], dict[str, Any]]:
     values. No repository identifiers are returned or saved.
     """
     if not isinstance(token, str) or not token.strip():
-        raise ValueError("GITHUB_TOKEN must contain a token authorized for private metadata")
+        raise ValueError("PROFILE_INVENTORY_TOKEN must contain a token authorized for private metadata")
     languages: dict[str, Counter[str]] = {"public": Counter(), "private": Counter()}
     archived: Counter[str] = Counter()
     seen: set[int] = set()
@@ -125,12 +132,64 @@ def validate_snapshots(language_data: dict[str, Any], visibility_data: dict[str,
     return dict(totals)
 
 
+def leading_languages(counts: dict[str, int]) -> list[tuple[str, int]]:
+    """Use the same six classified languages in the radar and readable table."""
+    return sorted(
+        ((name, n) for name, n in counts.items() if name != "Unclassified" and n > 0),
+        key=lambda pair: (-pair[1], pair[0]),
+    )[:6]
+
+
+def render_inventory_statistics(
+    text: str, language_data: dict[str, Any], visibility_data: dict[str, Any]
+) -> str:
+    """Update only the inventory-owned blocks, preserving editorial content."""
+    counts = validate_snapshots(language_data, visibility_data)
+    total = sum(counts.values())
+    public = visibility_data["visibility"]["public"]
+    private = visibility_data["visibility"]["private"]
+    axes = leading_languages(counts)
+    rows = [
+        LANGUAGE_START,
+        '<p align="center">',
+        f'  <img src="assets/language-radar.svg" alt="Radar of the six leading GitHub primary-language classifications across {total} owned public and private repositories" width="100%" />',
+        '</p>',
+        '',
+        f'GitHub Linguist assigns one primary language to each of the **{total} owned repositories**, including private repositories. Jupyter Notebook is classified separately from Python. This is a repository count, not a measure of proficiency or lines of code.',
+        '',
+        '| GitHub primary-language classification | Public | Private | Total |',
+        '| :-- | --: | --: | --: |',
+    ]
+    for language, number in axes:
+        label = html.escape(language).replace('|', '&#124;')
+        rows.append(
+            f'| {label} | {language_data["public"].get(language, 0)} | '
+            f'{language_data["private"].get(language, 0)} | **{number}** |'
+        )
+    other_public = public - sum(language_data["public"].get(name, 0) for name, _ in axes)
+    other_private = private - sum(language_data["private"].get(name, 0) for name, _ in axes)
+    rows.extend([
+        f'| Other / unclassified | {other_public} | {other_private} | **{other_public + other_private}** |',
+        f'| **Total** | **{public}** | **{private}** | **{total}** |',
+        LANGUAGE_END,
+    ])
+    captured_on = date.fromisoformat(visibility_data["captured_on"]).isoformat()
+    archived = sum(visibility_data["archived"].values())
+    summary = '\n'.join([
+        INVENTORY_START,
+        f'Snapshot dated **{captured_on}**: **{total}** owned repositories, '
+        f'**{public}** public and **{private}** private, of which **{archived}** are archived.',
+        INVENTORY_END,
+    ])
+    updated = replace_block(text, LANGUAGE_START, LANGUAGE_END, '\n'.join(rows))
+    return replace_block(updated, INVENTORY_START, INVENTORY_END, summary)
+
+
 def render_radar(counts: dict[str, int], total: int) -> str:
     """Render six most prominent language categories as an accessible SVG."""
     if total <= 0 or any(type(n) is not int or n < 0 for n in counts.values()):
         raise ValueError("Counts must be positive and non-negative respectively")
-    ranked = sorted(((name, n) for name, n in counts.items() if name != "Unclassified"), key=lambda pair: (-pair[1], pair[0]))
-    axes = ranked[:6]
+    axes = leading_languages(counts)
     if len(axes) != 6 or axes[0][1] == 0:
         raise ValueError("At least six populated languages are required")
     maximum = axes[0][1]
@@ -177,14 +236,12 @@ def render_radar(counts: dict[str, int], total: int) -> str:
 
 
 def main() -> None:
-    """Refresh verified aggregate snapshots or regenerate/check the SVG offline."""
+    """Refresh verified snapshots or regenerate/check their SVG and prose offline."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("refresh", "generate", "check"))
     args = parser.parse_args()
     if args.command == "refresh":
         language_data, visibility_data = collect_inventory(os.environ.get("PROFILE_INVENTORY_TOKEN", ""))
-        counts = validate_snapshots(language_data, visibility_data)
-        language_svg = render_radar(counts, sum(counts.values()))
         # Do not open a weekly PR solely because the verification date changed.
         if LANGUAGES.exists() and VISIBILITY.exists():
             previous_languages = json.loads(LANGUAGES.read_text(encoding="utf-8"))
@@ -196,19 +253,25 @@ def main() -> None:
                 date_of_last_change = previous_languages["captured_on"]
                 language_data["captured_on"] = date_of_last_change
                 visibility_data["captured_on"] = date_of_last_change
-        LANGUAGES.write_text(json.dumps(language_data, indent=2) + "\n", encoding="utf-8")
-        VISIBILITY.write_text(json.dumps(visibility_data, indent=2) + "\n", encoding="utf-8")
-        RADAR.write_text(language_svg, encoding="utf-8")
-        return
-    language_data = json.loads(LANGUAGES.read_text(encoding="utf-8"))
-    visibility_data = json.loads(VISIBILITY.read_text(encoding="utf-8"))
+    else:
+        language_data = json.loads(LANGUAGES.read_text(encoding="utf-8"))
+        visibility_data = json.loads(VISIBILITY.read_text(encoding="utf-8"))
     counts = validate_snapshots(language_data, visibility_data)
     svg = render_radar(counts, sum(counts.values()))
+    current_statistics = STATISTICS.read_text(encoding="utf-8")
+    statistics = render_inventory_statistics(current_statistics, language_data, visibility_data)
     if args.command == "check":
         if RADAR.read_text(encoding="utf-8") != svg:
             raise SystemExit("Language radar is stale: run generate")
+        if current_statistics != statistics:
+            raise SystemExit("Statistics inventory is stale: run generate")
     else:
+        # Render and validate every output before replacing any checked-in file.
+        if args.command == "refresh":
+            LANGUAGES.write_text(json.dumps(language_data, indent=2) + "\n", encoding="utf-8")
+            VISIBILITY.write_text(json.dumps(visibility_data, indent=2) + "\n", encoding="utf-8")
         RADAR.write_text(svg, encoding="utf-8")
+        STATISTICS.write_text(statistics, encoding="utf-8")
 
 
 if __name__ == "__main__":

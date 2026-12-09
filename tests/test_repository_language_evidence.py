@@ -28,8 +28,16 @@ class TestRepositoryLanguageEvidence(unittest.TestCase):
 
     def test_counts_match_full_inventory(self) -> None:
         counts = validate_snapshots(self.languages, self.visibility)
-        self.assertEqual(sum(counts.values()), 504)
-        self.assertEqual(counts["Python"], 311)
+        self.assertEqual(
+            sum(counts.values()), self.visibility["pagination"]["unique_repository_ids"]
+        )
+        for language in self.languages["public"].keys() | self.languages["private"].keys():
+            with self.subTest(language=language):
+                self.assertEqual(
+                    counts[language],
+                    self.languages["public"].get(language, 0)
+                    + self.languages["private"].get(language, 0),
+                )
 
     def test_private_snapshot_contains_only_aggregate_counts(self) -> None:
         self.assertEqual(

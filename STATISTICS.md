@@ -129,6 +129,7 @@ The following references identify one concrete artifact per flagship repository 
 
 ### Programming languages across the full GitHub inventory
 
+<!-- statistics:languages:start -->
 <p align="center">
   <img src="assets/language-radar.svg" alt="Radar of the six leading GitHub primary-language classifications across 504 owned public and private repositories" width="100%" />
 </p>
@@ -145,6 +146,7 @@ GitHub Linguist assigns one primary language to each of the **504 owned reposito
 | Rust | 6 | 2 | **8** |
 | Other / unclassified | 22 | 15 | **37** |
 | **Total** | **240** | **264** | **504** |
+<!-- statistics:languages:end -->
 
 The [aggregate language snapshot](data/repository_language_snapshot.json) records counts only, without private repository identifiers. Refresh requirements are documented in [Methodology and Data Sources](#methodology-and-data-sources).
 
@@ -166,7 +168,9 @@ Topic counts describe catalogue composition, not project quality or proficiency.
 
 The [Portfolio Policy](PORTFOLIO_POLICY.md) documents inclusion rules. Account inventory counts and language classifications use the authenticated, dated [visibility](data/repository_visibility_snapshot.json) and [language](data/repository_language_snapshot.json) snapshots. The inventory includes archived repositories and publishes aggregate private counts only; private repository counts cannot be independently verified by anonymous visitors.
 
-On 29 October 2026 the account owned **504** repositories: **240** public and **264** private, of which 6 are archived.
+<!-- statistics:inventory:start -->
+Snapshot dated **2026-10-29**: **504** owned repositories, **240** public and **264** private, of which **6** are archived.
+<!-- statistics:inventory:end -->
 
 The snapshot is point-in-time ownership metadata, not a measure of quality, experience, deployed systems or scientific validity. The [refresh script](scripts/refresh_repository_inventory.py) and [weekly workflow](.github/workflows/repository-inventory.yml) update aggregates when a `PROFILE_INVENTORY_TOKEN` with read-only Metadata access to owned repositories is configured; otherwise the checked-in snapshot remains dated.
 

@@ -14,14 +14,20 @@
   <a href="https://github.com/DiogoRibeiro7/diogoribeiro7/blob/main/STATISTICS.md"><img src="assets/links/nav-evidence.svg" alt="Evidence" width="120" height="40" /></a>
 </div>
 
-20 years connecting mathematics, data science and software engineering to reliable decisions, working tools and measurable operational value. I work at **senior, lead and principal level**, where statistical reasoning, engineering quality and decisions under uncertainty matter. I work remotely.
+I work at **senior, lead and principal level**, where statistical reasoning, engineering quality and decisions under uncertainty matter. I work remotely.
 
-- **Data scientist and technical lead:** define analytical questions, design validation, model uncertainty, lead multidisciplinary delivery. → [Case Studies](CASE_STUDIES.md)
-- **Machine learning engineer:** tested pipelines, APIs and monitoring around statistical and learning methods. → [ML systems](SYSTEMS.md), [Feedback intelligence agent](https://github.com/DiogoRibeiro7/feedback-intelligence-agent)
-- **Applied mathematician:** dynamical, stochastic, optimisation and differential-equation problems. → [PINNLab](https://github.com/DiogoRibeiro7/pinn), [Gaussian processes in R](https://gitlab.com/DiogoRibeiro7/gaussian-processes-r)
-- **Researcher and educator:** reproducible studies, stated limits, teaching. → [Research](RESEARCH.md), [Teaching](TEACHING.md)
+## Start Here
 
-I do not default to machine learning when a simpler statistical or mathematical approach is adequate. I start with a baseline, evaluate complexity against the intended decision, and keep the result inspectable and maintainable.
+| What you want to review | Where to start |
+| :-- | :-- |
+| A short cross-section of my work | **[Featured](FEATURED.md)** — 12 curated projects with evidence to inspect |
+| How I turn a problem into a method and outcome | **[Case Studies](CASE_STUDIES.md)** — constraints, design choices and results |
+| How the systems are built and validated | **[ML Systems](SYSTEMS.md)** — architecture, serving boundaries and source-code evidence |
+| Statistical reasoning and active research | **[Methods](METHODS.md)** · **[Research](RESEARCH.md)** |
+
+Browse further: [Projects](PROJECTS.md) · [Outputs](OUTPUTS.md) · [PyPI](PYPI.md) · [Rust](RUST.md) · [Teaching](TEACHING.md). [Statistics](STATISTICS.md) explains the evidence and its limits; [Portfolio Policy](PORTFOLIO_POLICY.md) defines what is included.
+
+For roles or collaboration: **[email me](mailto:dfr@esmad.ipp.pt)** or connect on **[LinkedIn](https://www.linkedin.com/in/diogo-ribeiro-9094604a/)**.
 
 ## Results from Professional Delivery
 
@@ -36,19 +42,6 @@ Industrial manufacturing: production management, demand planning, materials, war
 - Deterministic and stochastic heat-transfer models (including partial differential equations) of thermal behaviour during cork disinfection, to understand process variability and its implications for production conditions and quality assurance.
 
 These are historical industry results. The commercial data and baselines are not published here, and they are not measured results of the public repositories. Earlier work in health technology (behavioural sensing, wireless-signal inference, time series, decision support) is proprietary in part; the public projects show related methods without reproducing employer systems.
-
-## Evidence at a Glance
-
-The best starting point is the work itself.
-
-| Focus | Evidence to inspect |
-| :-- | :-- |
-| **Machine learning engineering** | [Feedback intelligence agent](https://github.com/DiogoRibeiro7/feedback-intelligence-agent): evaluated retrieval, guarded RAG, FastAPI, telemetry, deployment artifacts. [Transaction risk lakehouse](https://github.com/DiogoRibeiro7/transaction-risk-lakehouse): temporal validation, Spark pipelines, scoring, drift monitoring. Both are portfolio systems, not claims of live client deployment. |
-| **Data science and decision systems** | [Clinic forecasting platform](https://github.com/DiogoRibeiro7/clinic-forecasting-platform): forecasts, uncertainty and staffing decisions. [Professional impact](STATISTICS.md#delivered-impact): the reported figures above, with the limits of independent verification stated. |
-| **Applied mathematics and statistical software** | [genSurvPy](https://github.com/DiogoRibeiro7/genSurvPy): known-truth survival simulations. [Gaussian processes in R](https://gitlab.com/DiogoRibeiro7/gaussian-processes-r): kernels, numerical stability, posterior inference. [Numerical linear algebra in R](https://gitlab.com/DiogoRibeiro7/numerical-linear-algebra-r): QR/SVD, iterative methods, diagnostics. |
-| **Research and education** | [Research](RESEARCH.md) · [Methods](METHODS.md) · [Outputs](OUTPUTS.md) · [Teaching](TEACHING.md) |
-
-Deeper review: the [system architecture maps and source-code evidence](SYSTEMS.md), the [curated featured projects](FEATURED.md), the [case studies](CASE_STUDIES.md), or the [full catalogue](PROJECTS.md), which is organised separately so breadth is not confused with depth.
 
 ## Selected Work
 
@@ -105,23 +98,6 @@ My work spans statistical modelling, machine learning engineering, causal infere
 - **Keep the result inspectable.** Use tests, provenance, frozen configurations and reproducible outputs, with enough detail to examine the claim and its limitations.
 
 The detailed reasoning, methods and supporting projects are in [Methods](METHODS.md) and [Case Studies](CASE_STUDIES.md).
-
-## Explore by Question
-
-| If you want to inspect… | Start here |
-| :-- | :-- |
-| The strongest cross-section of the portfolio | **[Featured](FEATURED.md)** |
-| End-to-end problem → constraints → method → outcome reasoning | **[Case Studies](CASE_STUDIES.md)** |
-| ML system architecture, serving boundaries and test evidence | [ML Systems](SYSTEMS.md) |
-| Modelling methods, statistical tools, and engineering stack | **[Methods](METHODS.md)** |
-| Active research programmes and reproducibility standards | **[Research](RESEARCH.md)** |
-| Rust packages for statistics, numerical methods, and validation | **[Rust](RUST.md)** |
-| Citable software, studies, and released packages | **[Outputs](OUTPUTS.md)** · **[PyPI](PYPI.md)** |
-| Full catalogue breadth and quantitative portfolio evidence | **[Projects](PROJECTS.md)** · **[Statistics](STATISTICS.md)** |
-| What qualifies for the canonical portfolio and why | **[Portfolio Policy](PORTFOLIO_POLICY.md)** |
-| University teaching and supporting material | **[Teaching](TEACHING.md)** |
-
----
 
 ## About
 

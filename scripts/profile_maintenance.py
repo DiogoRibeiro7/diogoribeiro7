@@ -6,6 +6,8 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from profile_links import check_local_links
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "data" / "portfolio.json"
 PAGES = [
@@ -444,9 +446,13 @@ def check(manifest: dict) -> list[str]:
     nav_targets = [target for _, target in manifest["navigation"]]
     if len(nav_targets) != len(set(nav_targets)):
         errors.append("navigation targets are not unique")
-    for target in nav_targets:
-        if not (ROOT / target).exists():
-            errors.append(f"navigation target missing: {target}")
+    missing_pages = [target for target in sorted(set(PAGES) | set(nav_targets))
+                     if not (ROOT / target).is_file()]
+    if missing_pages:
+        errors.extend(f"required profile page missing: {target}" for target in missing_pages)
+        return errors
+
+    errors.extend(check_local_links(ROOT))
 
     manifest_repos = {p["repo"] for p in manifest["projects"]}
     curated_featured = featured_repos()
@@ -484,7 +490,7 @@ def check(manifest: dict) -> list[str]:
 
     for path, expected in generated_files(manifest).items():
         actual_path = ROOT / path
-        if actual_path.exists() and actual_path.read_text(encoding="utf-8") != expected:
+        if actual_path.read_text(encoding="utf-8") != expected:
             errors.append(f"generated file is stale: {path}")
 
     canonical_nav = {path: nav_html(path, manifest) for path in PAGES}

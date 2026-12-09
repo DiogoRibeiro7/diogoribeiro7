@@ -9,24 +9,14 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
+from profile_links import public_pages
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "data" / "portfolio.json"
 USER_AGENT = "diogoribeiro7-profile-integrity/1.0"
 GITHUB_API_PREFIX = "https://api.github.com/"
 GITLAB_API_PREFIX = "https://gitlab.com/api/v4/"
 OWNER = "DiogoRibeiro7"
-PUBLIC_PAGES = (
-    "README.md",
-    "FEATURED.md",
-    "PROJECTS.md",
-    "METHODS.md",
-    "RESEARCH.md",
-    "OUTPUTS.md",
-    "CASE_STUDIES.md",
-    "TEACHING.md",
-    "PYPI.md",
-    "STATISTICS.md",
-)
 REPOSITORY_LINK_PATTERN = re.compile(
     rf"https://github\.com/{re.escape(OWNER)}/([A-Za-z0-9_.-]+)"
 )
@@ -100,10 +90,10 @@ def linked_repositories() -> dict[str, tuple[str, ...]]:
     """Return same-owner repositories linked from reviewer-facing Markdown pages."""
     pages_by_repo: dict[str, list[str]] = {}
 
-    for relative_path in PUBLIC_PAGES:
-        text = (ROOT / relative_path).read_text(encoding="utf-8")
+    for page in public_pages(ROOT):
+        text = page.read_text(encoding="utf-8")
         for repo in REPOSITORY_LINK_PATTERN.findall(text):
-            pages_by_repo.setdefault(repo, []).append(relative_path)
+            pages_by_repo.setdefault(repo, []).append(page.name)
 
     return {
         repo: tuple(dict.fromkeys(pages))
@@ -115,10 +105,10 @@ def linked_gitlab_repositories() -> dict[str, tuple[str, ...]]:
     """Return same-owner GitLab repositories linked from public Markdown pages."""
     pages_by_repo: dict[str, list[str]] = {}
 
-    for relative_path in PUBLIC_PAGES:
-        text = (ROOT / relative_path).read_text(encoding="utf-8")
+    for page in public_pages(ROOT):
+        text = page.read_text(encoding="utf-8")
         for repo in GITLAB_LINK_PATTERN.findall(text):
-            pages_by_repo.setdefault(repo, []).append(relative_path)
+            pages_by_repo.setdefault(repo, []).append(page.name)
 
     return {
         repo: tuple(dict.fromkeys(pages))

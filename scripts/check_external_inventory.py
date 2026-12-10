@@ -7,7 +7,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from profile_links import public_pages
 
@@ -137,22 +137,36 @@ def manifest_deep_links(manifest: dict) -> list[tuple[str, str, str, tuple[str, 
     ]
 
 
+def get_metadata(url: str) -> dict:
+    """Require a successful JSON object before interpreting evidence fields."""
+    status, payload = get(url)
+    if status != 200:
+        raise ValueError(f"HTTP {status}")
+    try:
+        metadata = json.loads(payload)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError("response is not valid JSON") from exc
+    if not isinstance(metadata, dict):
+        raise ValueError("response must be a JSON object")
+    return metadata
+
+
 def check_repository_public(repo: str, contexts: tuple[str, ...]) -> str | None:
     """Verify that a referenced repository exists and is publicly inspectable."""
     url = f"https://api.github.com/repos/{OWNER}/{repo}"
     context = ", ".join(contexts)
 
     try:
-        status, payload = get(url)
+        metadata = get_metadata(url)
     except Exception as exc:
         return f"GitHub repository unavailable: {repo} ({context}): {exc}"
 
-    if status != 200:
-        return f"GitHub repository unavailable ({status}): {repo} ({context})"
-
-    metadata = json.loads(payload)
-    if metadata.get("private"):
+    if type(metadata.get("private")) is not bool:
+        return f"GitHub repository has invalid visibility metadata: {repo} ({context})"
+    if metadata["private"]:
         return f"public profile exposes a private repository: {repo} ({context})"
+    if "visibility" in metadata and metadata["visibility"] != "public":
+        return f"GitHub repository is not confirmed public: {repo} ({context})"
     return None
 
 
@@ -163,16 +177,56 @@ def check_gitlab_repository_public(repo: str, contexts: tuple[str, ...]) -> str 
     context = ", ".join(contexts)
 
     try:
-        status, payload = get(url)
+        metadata = get_metadata(url)
     except Exception as exc:
         return f"GitLab repository unavailable: {repo} ({context}): {exc}"
 
-    if status != 200:
-        return f"GitLab repository unavailable ({status}): {repo} ({context})"
-
-    metadata = json.loads(payload)
     if metadata.get("visibility") != "public":
         return f"GitLab repository is not public: {repo} ({context})"
+    return None
+
+
+def check_pypi_package(package: str) -> str | None:
+    """Confirm package identity and uploaded files for PyPI's reported release.
+
+    The non-deprecated ``urls`` field describes the reported release's files.
+    This verifies metadata, not installation or the contents of downloaded files.
+    """
+    url = f"https://pypi.org/pypi/{quote(package, safe='')}/json"
+    try:
+        metadata = get_metadata(url)
+    except Exception as exc:
+        return f"PyPI package unavailable: {package}: {exc}"
+
+    info = metadata.get("info")
+    if not isinstance(info, dict):
+        return f"PyPI package has invalid project metadata: {package}"
+    canonical = info.get("name")
+    if not isinstance(canonical, str) or not canonical:
+        return f"PyPI package has no canonical name: {package}"
+    # PyPA normalization treats runs of hyphens, underscores and dots equally.
+    if re.sub(r"[-_.]+", "-", canonical).lower() != re.sub(r"[-_.]+", "-", package).lower():
+        return f"PyPI package identity does not match the requested project: {package}"
+    version = info.get("version")
+    if not isinstance(version, str) or not version.strip():
+        return f"PyPI package has no release version: {package}"
+
+    files = metadata.get("urls")
+    if not isinstance(files, list) or not files:
+        return f"PyPI package has no published distribution files: {package}"
+    for artifact in files:
+        if not isinstance(artifact, dict):
+            return f"PyPI package has invalid distribution metadata: {package}"
+        filename = artifact.get("filename")
+        download_url = artifact.get("url")
+        if not isinstance(filename, str) or not filename.strip() or not isinstance(download_url, str):
+            return f"PyPI package has invalid distribution metadata: {package}"
+        try:
+            parsed = urlsplit(download_url)
+        except ValueError:
+            return f"PyPI package has an invalid distribution URL: {package}"
+        if parsed.scheme != "https" or not parsed.netloc or not parsed.path.strip("/"):
+            return f"PyPI package has an invalid distribution URL: {package}"
     return None
 
 
@@ -224,18 +278,9 @@ def main() -> int:
 
         package = project.get("pypi")
         if package:
-            pypi_url = f"https://pypi.org/pypi/{package}/json"
-            try:
-                status, payload = get(pypi_url)
-                if status != 200:
-                    errors.append(f"PyPI package unavailable ({status}): {package}")
-                    continue
-                metadata = json.loads(payload)
-                canonical = metadata.get("info", {}).get("name")
-                if not canonical:
-                    errors.append(f"PyPI package has no canonical name: {package}")
-            except Exception as exc:
-                errors.append(str(exc))
+            error = check_pypi_package(package)
+            if error:
+                errors.append(error)
 
     for repo, pages in linked_repositories().items():
         contexts_by_repo.setdefault(repo, []).extend(f"page:{page}" for page in pages)

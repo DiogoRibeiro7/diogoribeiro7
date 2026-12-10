@@ -6,9 +6,12 @@ renders a dependency-free SVG suitable for embedding directly in Markdown.
 
 from __future__ import annotations
 
+import argparse
 import html
 import re
 from pathlib import Path
+
+from generated_assets import write_or_check
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS_PATH = ROOT / "PROJECTS.md"
@@ -98,13 +101,18 @@ def render_svg(counts: dict[str, int]) -> str:
     return "\n".join(elements) + "\n"
 
 
-def main() -> None:
-    """Read the catalogue, compute counts, and write the SVG widget."""
+def main() -> int:
+    """Generate the topic SVG, or check it without writing."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Fail if the SVG is missing or stale; do not write files.")
+    args = parser.parse_args()
     markdown = PROJECTS_PATH.read_text(encoding="utf-8")
     counts = count_topics(markdown)
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text(render_svg(counts), encoding="utf-8")
+    return write_or_check(
+        OUTPUT_PATH, render_svg(counts), check=args.check,
+        command="python scripts/generate_topic_statistics.py",
+    )
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

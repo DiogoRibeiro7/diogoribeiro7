@@ -18,30 +18,23 @@ The account inventory is separate from the canonical public portfolio. Its two J
 
 ## Run the offline checks
 
-Use Python 3.13, matching CI. These checks use the standard library and require no packages, network access, or tokens. Run them from the repository root:
+Use Python 3.13, matching CI. One command runs the same offline checks used by the integrity, maintenance, and inventory workflows. It uses the standard library and requires no packages, network access, tokens, or Git commands:
 
 ```sh
-python scripts/validate_portfolio_schema.py
-python scripts/profile_maintenance.py check
-python scripts/sync_readme_snapshot.py check
-python scripts/sync_projects_index.py check
-python scripts/sync_statistics.py check
-python scripts/refresh_repository_inventory.py check
-python scripts/validate_generated_svgs.py
-python -m unittest discover -s tests -v
-python -m compileall -q scripts tests
+python scripts/check_profile.py
 ```
 
-To check that the other deterministic charts match their sources, regenerate them and inspect the diff:
+The runner checks Python syntax, the manifest, generated pages and counts, local links, deterministic charts, SVG structure, and all offline tests. It uses your current Python interpreter, stops at the first failure, and leaves generated files unchanged. You can also invoke it by absolute path from another working directory; checks always run from the repository root.
+
+To inspect chart freshness individually without rewriting SVGs:
 
 ```sh
-python scripts/generate_portfolio_overview.py
-python scripts/generate_topic_statistics.py
-python scripts/generate_evidence_radar.py
-git diff --exit-code -- assets/portfolio-overview.svg assets/topic-statistics.svg assets/evidence-radar.svg
+python scripts/generate_portfolio_overview.py --check
+python scripts/generate_topic_statistics.py --check
+python scripts/generate_evidence_radar.py --check
 ```
 
-If the diff reports expected changes after an intentional source edit, include those generated files in the same pull request.
+A missing or stale chart produces a nonzero exit status and the command needed to regenerate it. The generator commands without `--check` retain their existing write behavior. After an intentional source edit, include regenerated files in the same pull request.
 
 ## Regenerate after edits
 

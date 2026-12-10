@@ -27,24 +27,8 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Validate committed manifest-backed pages
-        run: |
-          python scripts/validate_portfolio_schema.py
-          python scripts/profile_maintenance.py check
-          python scripts/sync_readme_snapshot.py check
-          python scripts/sync_projects_index.py check
-          python scripts/sync_statistics.py check
-
-      - name: Verify deterministic generated assets are committed
-        run: |
-          python scripts/generate_portfolio_overview.py
-          python scripts/generate_topic_statistics.py
-          python scripts/generate_evidence_radar.py
-          python scripts/refresh_repository_inventory.py check
-          git diff --exit-code -- assets/portfolio-overview.svg assets/topic-statistics.svg assets/evidence-radar.svg assets/language-radar.svg
-
-      - name: Validate generated SVG structure
-        run: python scripts/validate_generated_svgs.py
+      - name: Run offline profile checks
+        run: python scripts/check_profile.py
 
       # External repository evidence changes independently of this pull request.
       # Keep the live audit available on explicit workflow dispatch.
@@ -63,9 +47,3 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/check_external_inventory.py
-
-      - name: Test deterministic portfolio generators
-        run: python -m unittest discover -s tests -v
-
-      - name: Check Python syntax
-        run: python -m compileall -q scripts tests

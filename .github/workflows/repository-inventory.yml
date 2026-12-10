@@ -27,11 +27,8 @@ jobs:
           PROFILE_INVENTORY_TOKEN: ${{ secrets.PROFILE_INVENTORY_TOKEN }}
         if: env.PROFILE_INVENTORY_TOKEN != ''
         run: python scripts/refresh_repository_inventory.py refresh
-      - name: Validate generated SVGs and tests
-        run: |
-          python scripts/refresh_repository_inventory.py check
-          python scripts/validate_generated_svgs.py
-          python -m unittest discover -s tests -q
+      - name: Run offline profile checks
+        run: python scripts/check_profile.py
       - name: Propose refreshed aggregates
         uses: peter-evans/create-pull-request@v8
         with:

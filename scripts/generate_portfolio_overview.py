@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from collections import Counter
 from pathlib import Path
 from xml.sax.saxutils import escape
+
+from generated_assets import write_or_check
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "data" / "portfolio.json"
@@ -124,11 +127,16 @@ def render(manifest: dict) -> str:
     return "\n".join(parts) + "\n"
 
 
-def main() -> None:
-    """Write the portfolio-wide statistics SVG."""
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(render(load_manifest()), encoding="utf-8")
+def main() -> int:
+    """Generate the portfolio SVG, or check it without writing."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Fail if the SVG is missing or stale; do not write files.")
+    args = parser.parse_args()
+    return write_or_check(
+        OUTPUT, render(load_manifest()), check=args.check,
+        command="python scripts/generate_portfolio_overview.py",
+    )
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -6,11 +6,13 @@ Each configured PROJECTS.md section contributes to exactly one dimension.
 
 from __future__ import annotations
 
+import argparse
 import html
 import math
 from pathlib import Path
 
 from generate_topic_statistics import PROJECTS_PATH, TOPIC_LABELS, count_topics
+from generated_assets import write_or_check
 
 OUTPUT_PATH = Path(__file__).resolve().parents[1] / "assets" / "evidence-radar.svg"
 
@@ -85,11 +87,17 @@ def render_svg(values: dict[str, int]) -> str:
     return "\n".join(parts) + "\n"
 
 
-def main() -> None:
-    """Regenerate the committed SVG using PROJECTS.md as the sole source."""
+def main() -> int:
+    """Generate the evidence SVG, or check it without writing."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Fail if the SVG is missing or stale; do not write files.")
+    args = parser.parse_args()
     counts = count_topics(PROJECTS_PATH.read_text(encoding="utf-8"))
-    OUTPUT_PATH.write_text(render_svg(aggregate_topics(counts)), encoding="utf-8")
+    return write_or_check(
+        OUTPUT_PATH, render_svg(aggregate_topics(counts)), check=args.check,
+        command="python scripts/generate_evidence_radar.py",
+    )
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

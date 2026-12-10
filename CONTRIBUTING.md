@@ -77,4 +77,6 @@ Run the offline checks again and review `git diff` before submitting changes.
 
 For a local live inventory refresh, provide `PROFILE_INVENTORY_TOKEN` through your environment and run `python scripts/refresh_repository_inventory.py refresh`. It needs metadata access to all owned repositories. Never commit or print its value. Offline tests use synthetic inventory data and need no credentials.
 
+The public evidence audit (`python scripts/check_external_inventory.py`) requires explicit repository visibility metadata. For PyPI packages, it verifies the normalized project name, release version, and distribution file records from the reported release. Invalid JSON, unexpected response shapes, and missing evidence produce contextual errors. This audit reads metadata; it does not install packages or verify their contents.
+
 The inventory date records the snapshot when aggregate counts last changed. An unchanged refresh preserves that date to avoid a weekly pull request containing only date changes. Successful offline checks establish consistency with the stored snapshot; they do not establish that it is current.

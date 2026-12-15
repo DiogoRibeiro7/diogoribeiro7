@@ -131,21 +131,21 @@ The following references identify one concrete artifact per flagship repository 
 
 <!-- statistics:languages:start -->
 <p align="center">
-  <img src="assets/language-radar.svg" alt="Radar of the six leading GitHub primary-language classifications across 504 owned public and private repositories" width="100%" />
+  <img src="assets/language-radar.svg" alt="Radar of the six leading GitHub primary-language classifications across 525 owned public and private repositories" width="100%" />
 </p>
 
-GitHub Linguist assigns one primary language to each of the **504 owned repositories**, including private repositories. Jupyter Notebook is classified separately from Python. This is a repository count, not a measure of proficiency or lines of code.
+GitHub Linguist assigns one primary language to each of the **525 owned repositories**, including private repositories. Jupyter Notebook is classified separately from Python. This is a repository count, not a measure of proficiency or lines of code.
 
 | GitHub primary-language classification | Public | Private | Total |
 | :-- | --: | --: | --: |
-| Python | 122 | 189 | **311** |
-| Jupyter Notebook | 58 | 30 | **88** |
+| Python | 132 | 197 | **329** |
+| Jupyter Notebook | 57 | 30 | **87** |
 | R | 16 | 10 | **26** |
-| TeX | 7 | 12 | **19** |
+| TeX | 7 | 14 | **21** |
 | TypeScript | 9 | 6 | **15** |
 | Rust | 6 | 2 | **8** |
-| Other / unclassified | 22 | 15 | **37** |
-| **Total** | **240** | **264** | **504** |
+| Other / unclassified | 22 | 17 | **39** |
+| **Total** | **249** | **276** | **525** |
 <!-- statistics:languages:end -->
 
 The [aggregate language snapshot](data/repository_language_snapshot.json) records counts only, without private repository identifiers. Refresh requirements are documented in [Methodology and Data Sources](#methodology-and-data-sources).
@@ -169,7 +169,7 @@ Topic counts describe catalogue composition, not project quality or proficiency.
 The [Portfolio Policy](PORTFOLIO_POLICY.md) documents inclusion rules. Account inventory counts and language classifications use the authenticated, dated [visibility](data/repository_visibility_snapshot.json) and [language](data/repository_language_snapshot.json) snapshots. The inventory includes archived repositories and publishes aggregate private counts only; private repository counts cannot be independently verified by anonymous visitors.
 
 <!-- statistics:inventory:start -->
-Snapshot dated **2026-10-29**: **504** owned repositories, **240** public and **264** private, of which **6** are archived.
+Snapshot dated **2026-12-15**: **525** owned repositories, **249** public and **276** private, of which **6** are archived.
 <!-- statistics:inventory:end -->
 
 The snapshot is point-in-time ownership metadata, not a measure of quality, experience, deployed systems or scientific validity. The [refresh script](scripts/refresh_repository_inventory.py) and [weekly workflow](.github/workflows/repository-inventory.yml) update aggregates when a `PROFILE_INVENTORY_TOKEN` with read-only Metadata access to owned repositories is configured; otherwise the checked-in snapshot remains dated.

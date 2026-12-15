@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "captured_on": "2026-10-29",
+  "captured_on": "2026-12-15",
   "source": "Authenticated GitHub REST repository metadata (owner affiliation, primary language)",
   "scope": "All repositories owned by DiogoRibeiro7, including archived repositories and forks; primary language is GitHub Linguist classification",
   "public": {
@@ -11,10 +11,10 @@
     "HTML": 1,
     "Java": 1,
     "JavaScript": 3,
-    "Jupyter Notebook": 58,
+    "Jupyter Notebook": 57,
     "PLpgSQL": 2,
     "PowerShell": 1,
-    "Python": 122,
+    "Python": 132,
     "R": 16,
     "Ruby": 1,
     "Rust": 6,
@@ -29,13 +29,14 @@
     "HTML": 2,
     "JavaScript": 3,
     "Jupyter Notebook": 30,
-    "Python": 189,
+    "Lean": 1,
+    "Python": 197,
     "R": 10,
     "Rust": 2,
     "Scala": 1,
     "Shell": 2,
-    "TeX": 12,
+    "TeX": 14,
     "TypeScript": 6,
-    "Unclassified": 3
+    "Unclassified": 4
   }
 }

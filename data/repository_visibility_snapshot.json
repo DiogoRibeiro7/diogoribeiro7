@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "captured_on": "2026-10-29",
+  "captured_on": "2026-12-15",
   "source": "Authenticated GitHub repository inventory (owner affiliation)",
   "scope": "Repositories owned by DiogoRibeiro7, including archived repositories and any forks",
   "visibility": {
-    "public": 240,
-    "private": 264
+    "public": 249,
+    "private": 276
   },
   "archived": {
     "public": 5,
@@ -14,7 +14,7 @@
   "pagination": {
     "page_size": 100,
     "nonempty_pages": 6,
-    "unique_repository_ids": 504,
+    "unique_repository_ids": 525,
     "next_page_empty": true
   }
 }
